@@ -1,0 +1,63 @@
+---
+title: "My HW2"
+format: 
+  dashboard:
+    theme: default
+---
+
+```{r setup, include=FALSE}
+library(ggplot2)
+library(dplyr)
+```
+
+## Row
+
+### THREE-GEAR CARS ARE DOMINANT
+```{r}
+gear_counts <- mtcars %>%
+  count(gear)
+
+ggplot(gear_counts, aes(x = n, y = factor(gear))) +
+  geom_bar(stat = "identity", fill = "gray70") +
+  geom_text(aes(label = n), hjust = -0.3, color = "blue", size = 5) +
+  labs(title = "Count of Cars per GEAR",
+       x = NULL, y = "Gear",
+       caption = "Source: mtcars data") +
+  theme_minimal() +
+  xlim(0, 18)
+```
+
+### FEW CARS have SIX or more CARBURATORS
+```{r}
+carb_counts <- mtcars %>%
+  count(carb)
+
+ggplot(carb_counts, aes(x = factor(carb), y = n)) +
+  geom_bar(stat = "identity", fill = "yellow2", color = "gray40") +
+  geom_text(aes(label = n), vjust = -0.5, size = 4) +
+  labs(title = "Count of Cars per CARB",
+       x = "CARB", y = NULL,
+       caption = "Source: mtcars data") +
+  theme_minimal()
+```
+
+## Row
+
+### Only 5-gear cars utilize the 6 and 8 carburetor setups.
+```{r}
+mtcars_summary <- mtcars %>%
+  count(gear, carb, cyl) %>%
+  group_by(gear, carb) %>%
+  mutate(pct = round(n / sum(n) * 100, 1))
+
+ggplot(mtcars_summary, aes(x = factor(cyl), y = n)) +
+  geom_bar(stat = "identity", fill = "yellow2", color = "gray40") +
+  geom_text(aes(label = paste0(pct, "%")), vjust = -0.3, size = 2.5) +
+  facet_wrap(~gear + carb, labeller = label_both) +
+  labs(title = "Distribution of Cylinder Counts by Carburetors and Gears",
+       x = "cylinders", y = "count",
+       caption = "Source: mtcars data") +
+  theme_minimal() +
+  theme(strip.background = element_rect(fill = "gray20"),
+        strip.text = element_text(color = "white", size = 7))
+```
